@@ -1,0 +1,22 @@
+{
+  "name": "zhuatech-staffdesk",
+  "private": true,
+  "version": "1.0.0",
+  "type": "module",
+  "engines": {
+    "node": ">=24"
+  },
+  "scripts": {
+    "verify": "node build.js && node --check test/accept.js && node --check test/browser.js",
+    "test": "node test/accept.js && node test/browser.js",
+    "setup": "node scripts/init-env.js",
+    "backup": "node scripts/database.js backup"
+  },
+  "devDependencies": {
+    "playwright": "^1.66.1"
+  },
+  "license": "SEE LICENSE IN LICENSE",
+  "description": "知华科技 员工绩效管理系统",
+  "author": "上海如静知华信息科技有限公司",
+  "homepage": "https://www.zhuatech.cn/"
+}

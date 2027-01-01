@@ -1,0 +1,29 @@
+name: StaffDesk
+on: [push, pull_request]
+permissions:
+  contents: read
+jobs:
+  check:
+    runs-on: ubuntu-latest
+    timeout-minutes: 35
+    env:
+      CHANNEL: chromium
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24.19.0
+      - run: |
+          npm ci --ignore-scripts
+          npm run verify
+          git diff --exit-code -- public/wind.css
+          npx playwright install --with-deps chromium
+          WEB_PORT=18580 node scripts/init-env.js .env.qa
+          WEB_PORT=18680 node scripts/init-env.js .env.restore
+          docker compose --env-file .env.qa -p staffdesk20qa up -d --build --wait --wait-timeout 180
+          npm test
+          sh test/recovery.sh
+      - if: always()
+        run: |
+          if test -f .env.qa; then docker compose --env-file .env.qa -p staffdesk20qa down -v; fi
+          if test -f .env.restore; then docker compose --env-file .env.restore -p staffdesk20restore down -v; fi
