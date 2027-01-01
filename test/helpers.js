@@ -17,6 +17,9 @@ export let count = 0;
 export async function client(login, url = base) {
   let cookie = "";
   async function call(path, body, status = 200) {
+    // 仅控制测试写入节奏，并发用例仍同时发出请求。
+    if (path === "change")
+      await new Promise((resolve) => setTimeout(resolve, 120));
     const r = await fetch(url + "/api/" + path, {
       method: body ? "POST" : "GET",
       headers: {
